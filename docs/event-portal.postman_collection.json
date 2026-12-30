@@ -1,0 +1,21 @@
+{
+  "info": { "name": "Event Management Portal", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json" },
+  "variable": [ { "key": "baseUrl", "value": "http://localhost:4000" }, { "key": "token", "value": "" }, { "key": "categoryId", "value": "" }, { "key": "eventId", "value": "" } ],
+  "item": [
+    { "name": "Health", "request": { "method": "GET", "url": "{{baseUrl}}/health" } },
+    { "name": "Login", "event": [ { "listen": "test", "script": { "exec": [ "const body = pm.response.json();", "if (body.token) pm.collectionVariables.set('token', body.token);" ], "type": "text/javascript" } } ], "request": { "method": "POST", "header": [ { "key": "Content-Type", "value": "application/json" } ], "body": { "mode": "raw", "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"Admin@12345\"\n}" }, "url": "{{baseUrl}}/api/auth/login" } },
+    { "name": "Me", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": "{{baseUrl}}/api/auth/me" } },
+    { "name": "List categories", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": "{{baseUrl}}/api/categories" } },
+    { "name": "Create root category", "event": [ { "listen": "test", "script": { "exec": [ "const body = pm.response.json();", "if (body.category?.id) pm.collectionVariables.set('categoryId', body.category.id);" ], "type": "text/javascript" } } ], "request": { "method": "POST", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" } ], "body": { "mode": "raw", "raw": "{\n  \"name\": \"Community\",\n  \"parentId\": null\n}" }, "url": "{{baseUrl}}/api/categories" } },
+    { "name": "Create event", "event": [ { "listen": "test", "script": { "exec": [ "const body = pm.response.json();", "if (body.event?.id) pm.collectionVariables.set('eventId', body.event.id);" ], "type": "text/javascript" } } ], "request": { "method": "POST", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" } ], "body": { "mode": "raw", "raw": "{\n  \"title\": \"Backend Engineering Meetup\",\n  \"description\": \"A practical meetup for backend engineers and Node.js developers.\",\n  \"categoryId\": \"{{categoryId}}\",\n  \"publishAt\": \"2027-01-15T12:30:00.000Z\",\n  \"timezone\": \"Asia/Kolkata\",\n  \"photos\": [{\"url\": \"https://images.unsplash.com/photo-1517248135467-4c7edcad34c4\"}]\n}" }, "url": "{{baseUrl}}/api/events" } },
+    { "name": "Public events (India timezone)", "request": { "method": "GET", "url": "{{baseUrl}}/api/events/public?timezone=Asia%2FKolkata" } },
+    { "name": "Admin events - all", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": "{{baseUrl}}/api/events/admin?status=ALL" } },
+    { "name": "Admin events - published", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": "{{baseUrl}}/api/events/admin?status=PUBLISHED" } },
+    { "name": "Admin events - scheduled", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": "{{baseUrl}}/api/events/admin?status=SCHEDULED" } },
+    { "name": "Soft delete event", "request": { "method": "DELETE", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": "{{baseUrl}}/api/events/{{eventId}}?mode=soft" } },
+    { "name": "List trash", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": "{{baseUrl}}/api/events/admin/trash" } },
+    { "name": "Restore event", "request": { "method": "PATCH", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": "{{baseUrl}}/api/events/{{eventId}}/restore" } },
+    { "name": "Permanent delete event", "request": { "method": "DELETE", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": "{{baseUrl}}/api/events/{{eventId}}?mode=permanent" } },
+    { "name": "Logout", "request": { "method": "POST", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": "{{baseUrl}}/api/auth/logout" } }
+  ]
+}
